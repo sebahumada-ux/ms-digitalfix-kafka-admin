@@ -133,7 +133,7 @@ Los cuatro tópicos utilizan la siguiente configuración inicial:
 | Particiones | 3 |
 | Factor de replicación | 3 |
 | Réplicas mínimas sincronizadas | 2 |
-| Retención | 7 días |
+| Retención | Órdenes: 30 días; analítica: 7 días; DLT: 14 días |
 | Política de limpieza | delete |
 
 La configuración inicial de los tópicos se encuentra en el repositorio de infraestructura:
@@ -282,6 +282,7 @@ La infraestructura utiliza los siguientes grupos principales:
 
 - `digitalfix-analytics-workorders`
 - `digitalfix-analytics-metrics`
+- `digitalfix-notify-auditoria`
 
 Kafka Admin permite consultar los grupos y revisar su estado mediante la API REST.
 
@@ -390,7 +391,7 @@ Los comandos se ejecutan desde el directorio padre que contiene los repositorios
 ### Iniciar infraestructura Kafka
 
 ```bash
-docker compose --project-directory . -f digitalfix-infra/kafka/docker-compose.yml up -d
+docker compose -f digitalfix-infra/kafka/docker-compose.yml up -d
 ```
 
 ### Inicializar tópicos
@@ -398,25 +399,25 @@ docker compose --project-directory . -f digitalfix-infra/kafka/docker-compose.ym
 Una vez que los brokers estén operativos:
 
 ```bash
-docker compose --project-directory . -f digitalfix-infra/kafka/docker-compose.yml --profile tools run --rm kafka-init
+docker compose -f digitalfix-infra/kafka/docker-compose.yml --profile tools run --rm kafka-init
 ```
 
 ### Iniciar Kafka Admin y Kafka Analytics
 
 ```bash
-docker compose --project-directory . -f digitalfix-infra/kafka/docker-compose.yml --profile apps up -d --build kafka-admin kafka-analytics
+docker compose -f digitalfix-infra/kafka/docker-compose.yml --profile apps up -d --build kafka-admin kafka-analytics
 ```
 
 ### Verificar contenedores
 
 ```bash
-docker compose --project-directory . -f digitalfix-infra/kafka/docker-compose.yml --profile apps ps
+docker compose -f digitalfix-infra/kafka/docker-compose.yml --profile apps ps
 ```
 
 ### Consultar logs
 
 ```bash
-docker compose --project-directory . -f digitalfix-infra/kafka/docker-compose.yml --profile apps logs --tail=50 kafka-admin
+docker compose -f digitalfix-infra/kafka/docker-compose.yml --profile apps logs --tail=50 kafka-admin
 ```
 
 ## Despliegue en AWS
@@ -530,3 +531,7 @@ Actualmente se encuentran implementados:
 - Despliegue en AWS EC2.
 - Acceso mediante HTTPS.
 - Código fuente y documentación publicados en GitHub.
+
+## Cierre EFT — 6 de diciembre de 2026
+
+En AWS se verificó la creación y eliminación de un tópico temporal mediante la API. La modificación de retención se realiza mediante PATCH /api/kafka/topics/{nombre}/config; la evidencia visual de esa operación queda pendiente de confirmar. El productor de demostración utiliza eventos tipados y serialización JSON; el envío inválido utiliza un productor separado. Se verificó que Analytics derivó el mensaje inválido al DLT. El grupo digitalfix-notify-auditoria pertenece a Notify, no a Analytics.
